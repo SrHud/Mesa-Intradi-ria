@@ -208,6 +208,40 @@ class Selecao(unittest.TestCase):
         self.assertEqual(sum(fila["resumo"].values()), len(itens))
         return final
 
+    def test_pre_selecao_divide_capacidade_entre_mercados_e_respeita_elegibilidade(self):
+        import mesa
+
+        mercado = {
+            s: cotacao(simbolo=s, classe=classe, score=100-i)
+            for i, (s, classe) in enumerate([
+                ("A", "acao_us"), ("B", "acao_us"), ("C", "acao_us"), ("D", "acao_us"),
+                ("E", "acao_us"), ("P", "acao_br"), ("Q", "acao_br"), ("R", "acao_br"),
+            ])
+        }
+        mercado["BLOQUEADO"] = cotacao(valido=False, score=999, classe="acao_br")
+        self.assertEqual(mesa.candidatos(mercado, 4), ["A", "P", "B", "Q"])
+        # O estudo já acompanhado permanece prioritário dentro da sua praça.
+        self.assertEqual(mesa.candidatos(mercado, 4, ["Q"]), ["Q", "A", "P", "B"])
+
+    def test_finalistas_intercalam_so_quando_qualidade_e_estrutura_sao_equivalentes(self):
+        simbolos = ["A", "B", "C", "D", "P", "Q"]
+        cfg = dict(CFG, candidatos=4, candidatos_max6=4)
+        for prontas, esperado in ((0, ["A", "P", "B", "Q"]), (4, ["A", "B", "C", "D"])):
+            with self.subTest(prontas=prontas):
+                mercado = {
+                    s: cotacao(
+                        simbolo=s, classe="acao_us" if i < 4 else "acao_br",
+                        tempos={"5m": True}, leitura={"posicao_final": i + 1},
+                        estrategia6={"estado": o.PRONTO if i < prontas else "Em formação"},
+                    )
+                    for i, s in enumerate(simbolos)
+                }
+                with patch.object(o.cobertura4, "lacunas", return_value=[]), patch.object(
+                    o.fontes, "vetos", return_value=[]
+                ):
+                    final = o.enriquecer(mercado, {}, cfg, hora(190), [], {})
+                self.assertEqual(list(final), esperado)
+
     def test_capacidade_base_acrescimos_e_teto(self):
         for prontas, n in [(0, 12), (3, 15), (22, 20)]:
             with self.subTest(prontas=prontas):

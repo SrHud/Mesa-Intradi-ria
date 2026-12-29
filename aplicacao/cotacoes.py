@@ -225,12 +225,15 @@ def _yahoo(d):
         or meta["dataGranularity"] != "5m"
     ):
         raise ValueError
-    if (
-        "range=1d&" in d.get("url", "")
-        and type(meta.get("chartPreviousClose")) in (float, int)
-        and 0 < meta["chartPreviousClose"] < 1e14
-    ):
-        d["fechamento_anterior"] = meta["chartPreviousClose"]
+    # previousClose é da sessão anterior. chartPreviousClose se refere ao
+    # início da janela consultada e só equivale ao diário na janela de um dia.
+    fechamentos = [meta.get("previousClose")]
+    if "range=1d&" in d["url"]:
+        fechamentos.append(meta.get("chartPreviousClose"))
+    for fechamento in fechamentos:
+        if type(fechamento) in (float, int) and 0 < fechamento < 1e14:
+            d["fechamento_anterior"] = fechamento
+            break
     ts = _positivo(meta["regularMarketTime"])
     janela = meta["currentTradingPeriod"]["regular"]
     inicio, fim = _positivo(janela["start"]), _positivo(janela["end"])

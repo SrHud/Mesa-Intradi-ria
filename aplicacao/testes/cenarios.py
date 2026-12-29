@@ -361,6 +361,15 @@ def gerar():
             else "A segunda hipótese obteve cinco votos e passou em todos os filtros do cenário."
         ]
     h, p = mesa.extrato(hist, prof)
+    # Dois papéis inventados ilustram a observação brasileira sem criar propostas.
+    for foto in h:
+        for ticker, preco, anterior in (("IPES3.SA", 18.90, 18.00), ("MATA4.SA", 24.50, 25.00)):
+            foto["mercado"][ticker] = {
+                "simbolo": ticker, "classe": "acao_br", "instrumento": "Ação fictícia",
+                "moeda": "BRL", "fonte": "Cenário fictício B3", "instante": foto["inicio"],
+                "preco": preco, "fechamento_anterior": anterior, "valido": False,
+                "sessao": "regular", "motivo": "Exemplo de observação sem oferta verificável.",
+            }
 
     def limpar(obj):
         if isinstance(obj, dict):

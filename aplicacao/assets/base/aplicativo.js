@@ -1,5 +1,5 @@
 // Navegação e resumo. Arquivos locais nunca enviam requisições.
-const paginas={demo7:painelDemo7,central:central5,radar,social:pulsoSocial,mesa:matriz,equipe,fantasma:resultados,treino:treinamento,lab:laboratorio,historico};
+const paginas={b3:painelB3,demo7:painelDemo7,central:central5,radar,social:pulsoSocial,mesa:matriz,equipe,fantasma:resultados,treino:treinamento,lab:laboratorio,historico};
 function coletaRegistrada8(r) {
  return r?.modo === 'coleta' && /^\d{8}T\d{12}Z$/.test(r.id) && !isDemo(r);
 }
@@ -54,6 +54,7 @@ function cabecalho(){
 }
 function abrir(i){
  if(reproduzindo)ocultarMonitor();
+ const manterB3=pagina==='b3';
  rodada=rodadas[i];
  filtro='';seletor='todos';ativo='';limiteLista=40;carteira='todos';
  const pp=propostas(rodada);
@@ -61,7 +62,7 @@ function abrir(i){
  if(indice<0)indice=Math.max(0,pp.findIndex(p=>p.simbolo));
  avaliador=pp[indice]?votos(pp[indice]).find(v=>v.decisao==='vetar')?.agente:'';
  if($('rodada'))$('rodada').value=String(rodadas.indexOf(rodada));
- foco5='';limpar6();foco7='';tab5=novo6(rodada)?'central7':'planos';cabecalho();mudar(novo6(rodada)?'central':(isDemo(rodada)||rodada?.modo==='simulacao')?'mesa':'central');
+ foco5='';limpar6();foco7='';tab5=novo6(rodada)?'central7':'planos';cabecalho();mudar(manterB3?'b3':novo6(rodada)?'central':(isDemo(rodada)||rodada?.modo==='simulacao')?'mesa':'central');
 }
 
 function mudar(id){
@@ -247,6 +248,7 @@ abrir(rodadas.length-1);
 if(location.hash==='#animar'&&demonstracao&&!semAnimacao.matches)reproduzir();
 function atalho6(){
  const h=location.hash,tab={'#central':'central7','#banco':'banco7','#estrategias':'metodos7','#fila':'fila6','#criterios':'criterios6','#professor':'prof6'}[h];
+ if(h==='#b3')mudar('b3');
  if(h==='#demo')mudar('demo7');
  if(h==='#pesquisa'){abaWallet7='pesquisa';mudar('demo7')}
  if(h==='#votacao')mudar('mesa');

@@ -11,6 +11,8 @@ _ASSETS = Path(__file__).resolve().parent / "assets"
 # regras de estilo mais específicas vêm depois das bases de tema e layout.
 _SCRIPTS = {
     "base.js": "base/base.js",
+    "metricas_b3.js": "paginas/mercado/metricas_b3.js",
+    "bolsa_b3.js": "paginas/mercado/bolsa_b3.js",
     "radar.js": "paginas/mercado/radar.js",
     "fontes.js": "paginas/mercado/fontes.js",
     "votacao.js": "paginas/mesa/votacao.js",
@@ -39,6 +41,7 @@ _ESTILOS = {
     "mesa6.css": "estilos/mesa6.css",
     "mesa7.css": "estilos/mesa7.css",
     "carteira_demo.css": "estilos/carteira_demo.css",
+    "bolsa_b3.css": "estilos/bolsa_b3.css",
     "pesquisa8.css": "estilos/pesquisa8.css",
 }
 _RECURSOS = {"painel.html": "base/painel.html", **_SCRIPTS, **_ESTILOS}
@@ -69,7 +72,7 @@ _CAMPOS_RADAR = frozenset(
     fim_5m fonte forca_relativa idade_s instante instrumento leitura livro moeda motivo
     ohlcv_5m perfil_volume posicionamento preco regime score selecionado sentimento_extra
     serie_5m simbolo somente_referencia tempos url valido variacao_15m_pct viabilidade
-    volume_horario volume_relativo vwap via recebido_em comparacao bid ask oferta6 oferta7 oferta_em plano5 cobertura_1m""".split()
+    fechamento_anterior sessao inicio_sessao fim_sessao volume_horario volume_relativo vwap via recebido_em comparacao bid ask oferta6 oferta7 oferta_em plano5 cobertura_1m""".split()
 )
 
 

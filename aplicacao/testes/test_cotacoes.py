@@ -73,6 +73,22 @@ class TestCotacoes(unittest.TestCase):
         self.assertEqual(list(c.coletar(["AAPL", "AAPL"])), ["AAPL"])
         self.ler.assert_called_once()
 
+    def test_fechamento_de_referencia_diario_respeita_a_janela_da_fonte(self):
+        for s, anterior, inicio_janela, esperado in (
+            ("BOVA11.SA", 110, 93, 110),
+            ("BOVA11.SA", None, 93, None),
+            ("BOVA11.SA", True, 93, None),
+            ("PETR4.SA", None, 36, 36),
+        ):
+            with self.subTest(simbolo=s, anterior=anterior):
+                amostra = _yahoo(s)
+                meta = amostra["chart"]["result"][0]["meta"]
+                meta.update(currency="BRL", previousClose=anterior, chartPreviousClose=inicio_janela)
+                self.ler.return_value = amostra
+                d = c.coletar(s)[s]
+                self.assertEqual(d.get("fechamento_anterior"), esperado)
+                self.assertEqual(d["somente_referencia"], s == "BOVA11.SA")
+
     def test_janela_e_volume_anteriores_sem_vazamento_da_vela_aberta(self):
         self.ler.return_value = _yahoo()
         d = c.coletar("AAPL")["AAPL"]

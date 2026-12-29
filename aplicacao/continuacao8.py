@@ -31,7 +31,7 @@ import series5
 _ID = re.compile(r"[0-9]{8}T[0-9]{12}Z")
 _ERRO = "A coleta selecionada não está disponível no histórico local."
 # Lista fechada. Nunca copiar dados, históricos, arquivos locais, cache, ofertas ou bases.
-_MODULOS = """analistas andamento apify4 aprendizado atualidade7 auditoria canais4
+_MODULOS = """analistas andamento apify4 aprendizado atualidade7 auditoria b3_cvm canais4
 cobertura4 conector4 contexto3 continuacao8 cotacoes decisao5 estrategia6 evidencia5
 fluxo4 fontes gatilhos inteligencia7 integracao4 laboratorio6 memoria5 mesa motor mt5xp
 observacao4 ofertas6 operacao6 painel politicas professor6 quantitativo radar repositorio7

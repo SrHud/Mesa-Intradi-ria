@@ -21,6 +21,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
+import b3_cvm
 import cotacoes as c
 import politicas
 from motor import BR, hora, iso
@@ -241,7 +242,13 @@ CIK = {
     "XYZ": 1512673,
     "ZTS": 1555280,
 }
+# Códigos suplementares conferidos por papel exato na consulta pública GetDetail
+# da B3 (CompanyCall), inclusive units e BDRs fora do FCA de companhias nacionais.
 CVM = {
+    "BPAC11.SA": "22616",
+    "CSNA3.SA": "4030",
+    "JBSS32.SA": "80233",
+    "MBRF3.SA": "20788",
     "EMBJ3.SA": "20087",
     "PETR4.SA": "9512",
     "PETR3.SA": "9512",
@@ -630,64 +637,88 @@ def _codigo_b3(raiz):
     return codigos.pop()
 
 
+@lru_cache(maxsize=128)
+def _papeis_b3(raiz):
+    codigo = _codigo_b3(raiz)
+    pedido = json.dumps({"language": "pt-br", "codeCVM": codigo}, separators=(",", ":"))
+    url = "https://sistemaswebb3-listados.b3.com.br/listedCompaniesProxy/CompanyCall/GetDetail/"
+    emissor = json.loads(ler(url + base64.b64encode(pedido.encode()).decode()))
+    if (str(emissor.get("codeCVM", "")).lstrip("0") != codigo or emissor.get("issuingCompany") != raiz
+            or emissor.get("status") != "A" or emissor.get("hasQuotation") != "S"):
+        raise ValueError("Emissor sem negociação confirmada")
+    codigos = [emissor.get("code"), *(x.get("code") for x in (emissor.get("otherCodes") or []))]
+    return {s + ".SA": codigo for s in codigos
+            if isinstance(s, str) and re.fullmatch(r"[A-Z0-9]{4}\d{1,2}", s)}
+
+
 def cvm(agora, simbolos, mapa=None):
     mapa = CVM if mapa is None else mapa
     hoje = agora.astimezone(BR).date()
     out = {}
     for ano in sorted({hoje.year, (hoje - timedelta(days=40)).year}, reverse=True):
-        url = f"https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/IPE/DADOS/ipe_cia_aberta_{ano}.zip"
-        with zipfile.ZipFile(io.BytesIO(ler(url, 12_000_000))) as z:
-            _documentos_cvm(z, ano, mapa, simbolos, agora, out)
+        dados, consultado = b3_cvm.arquivo("IPE", ano, agora, ler)
+        with zipfile.ZipFile(io.BytesIO(dados)) as z:
+            _documentos_cvm(z, ano, mapa, simbolos, agora, out, consultado)
     return [
         e
         for lista in out.values()
-        for e in sorted(lista, key=lambda i: (i["referencia"], i["instante"]), reverse=True)[:3]
+        for e in sorted(_normalizar(lista), key=lambda i: (i["referencia"], i["instante"]), reverse=True)[:3]
     ]
 
 
-def _documentos_cvm(z, ano, mapa, simbolos, agora, out):
-    name = f"ipe_cia_aberta_{ano}.csv"
-    if z.getinfo(name).file_size > 75_000_000:
-        raise ValueError
-    with io.TextIOWrapper(z.open(name), encoding="latin-1", newline="") as f:
-        for r in csv.DictReader(f, delimiter=";"):
-            codigo = r["Codigo_CVM"].lstrip("0")
-            if codigo not in mapa.values() or r["Categoria"].lower() not in (
-                "fato relevante",
-                "comunicado ao mercado",
-            ):
-                continue
-            ts = hora(r["Data_Entrega"])
-            ref = str(ts.astimezone(BR).date()) if ts else r["Data_Entrega"][:10]
-            hoje = agora.astimezone(BR).date()
-            if (
-                (ts and ts > agora)
-                or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", ref)
-                or not str(hoje - timedelta(days=40)) <= ref <= str(hoje)
-            ):
-                continue
-            link = r["Link_Download"]
-            if urlsplit(link).hostname != "www.rad.cvm.gov.br" or not link.startswith("https://"):
-                continue
-            for s in simbolos:
-                if mapa.get(s) == codigo:
-                    incerto = not ts and ref == str(hoje)
-                    out.setdefault(s, []).append(
-                        evento(
-                            "CVM",
-                            ("Hora incerta · " if incerto else "")
-                            + f"{s} · {r['Categoria']} · {ref} · {r['Assunto']}",
-                            link,
-                            agora,
-                            s,
-                            instante=ts,
-                            referencia=ref,
-                        )
-                    )
-                    out[s][-1].update(
-                        horario_incerto=incerto,
-                        fato_id="CVM-" + (r.get("Protocolo_Entrega") or out[s][-1]["id"]),
-                    )
+def _documentos_cvm(z, ano, mapa, simbolos, agora, out, consultado):
+    por_emissor = {}
+    for s in simbolos:
+        if mapa.get(s):
+            por_emissor.setdefault(mapa[s], []).append(s)
+    hoje = agora.astimezone(BR).date()
+    categorias = {"fato relevante", "comunicado ao mercado", "aviso aos acionistas",
+                  "calendário de eventos corporativos"}
+    for r in b3_cvm.linhas(z, f"ipe_cia_aberta_{ano}.csv"):
+        codigo = r["Codigo_CVM"].lstrip("0")
+        papeis = por_emissor.get(codigo)
+        if not papeis or r["Categoria"].strip().casefold() not in categorias:
+            continue
+        ts = hora(r["Data_Entrega"])
+        ref = str(ts.astimezone(BR).date()) if ts else r["Data_Entrega"][:10]
+        if ((ts and ts > agora) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", ref)
+                or not str(hoje - timedelta(days=40)) <= ref <= str(hoje)):
+            continue
+        link = r["Link_Download"]
+        if urlsplit(link).hostname != "www.rad.cvm.gov.br" or not link.startswith("https://"):
+            continue
+        incerto = not ts and ref == str(hoje)
+        for s in papeis:
+            doc = evento("CVM", ("Hora incerta · " if incerto else "")
+                         + f"{s} · {r['Categoria']} · {ref} · {r['Assunto']}",
+                         link, consultado, s, instante=ts, referencia=ref)
+            protocolo = r.get("Protocolo_Entrega", "").strip()
+            fato = "CVM-" + (protocolo or sha256(link.encode()).hexdigest()[:16])
+            doc.update(
+                id=sha256(f"{fato}|{s}".encode()).hexdigest()[:14], fato_id=fato,
+                horario_incerto=incerto, precisao="instante" if ts else "dia", periodicidade="semanal",
+                categoria_documento=r["Categoria"], emissor=r.get("Nome_Companhia", "")[:160],
+                protocolo=protocolo, tickers_relacionados=sorted(papeis),
+            )
+            out.setdefault(s, []).append(doc)
+
+
+def _recorte_cvm(docs, finalistas):
+    # Manter toda a evidência dos finalistas, mais até quinze documentos de
+    # observação. Duas classes de uma companhia compartilham o mesmo protocolo.
+    foco = set(finalistas)
+    saida = [e for e in docs if e["simbolo"] in foco]
+    vistos = {e["fato_id"] for e in saida}
+    extras = 0
+    for e in sorted(docs, key=lambda e: (e["referencia"], e["instante"], e["fato_id"]), reverse=True):
+        if e["fato_id"] in vistos:
+            continue
+        saida.append(e)
+        vistos.add(e["fato_id"])
+        extras += 1
+        if extras == 15:
+            break
+    return saida
 
 
 def cripto(agora):
@@ -992,7 +1023,7 @@ def reacoes(docs, dados):
     return docs
 
 
-def coletar(agora, simbolos, progresso=None):
+def coletar(agora, simbolos, progresso=None, *, acompanhar_b3=()):
     tarefas = {
         "Reservas Fed": partial(liquidez, agora),
         "Focus": partial(focus, agora),
@@ -1016,8 +1047,12 @@ def coletar(agora, simbolos, progresso=None):
         mapas["SEC emissores"] = _diretorio_sec
     for s in br:
         if s not in CVM:
-            mapas["B3 " + s[:4]] = partial(_codigo_b3, s[:4])
-    total = len(tarefas) + len(mapas) + len(us) + bool(br)
+            mapas["B3 " + s[:4]] = partial(_papeis_b3, s[:4])
+    observados = sorted(s for s in set(acompanhar_b3) if s in c._ATIVOS and
+                       c._ATIVOS[s][0] == "acao_br" and s not in c.REFERENCIAS)
+    if observados:
+        mapas["CVM · cadastro B3"] = partial(b3_cvm.codigos_fca, agora, ler)
+    total = len(tarefas) + len(mapas) + len(us) + bool(br or observados)
     feitos = 0
     status = {}
     itens = {}
@@ -1038,15 +1073,22 @@ def coletar(agora, simbolos, progresso=None):
             try:
                 x = f.result()
                 if nome.startswith("B3 "):
-                    cvm_ids.update({s: x for s in br if s[:4] == nome[3:]})
+                    cvm_ids.update({s: x[s] for s in br if s in x and s[:4] == nome[3:]})
+                elif nome == "CVM · cadastro B3":
+                    # O cadastro suplementa os emissores dos papéis em observação.
+                    # Preserve as identidades B3 consultadas para os finalistas.
+                    for s in observados:
+                        if s in x and s not in cvm_ids:
+                            cvm_ids[s] = x[s]
                 else:
                     sec_ids.update(x)
                 status[nome] = "Identificação consultada"
             except Exception as exc:
                 status[nome] = f"Indisponível ({getattr(exc, 'code', type(exc).__name__)})"
             publicar(nome)
-        if br:
-            trabalhos[pool.submit(cvm, agora, br, cvm_ids)] = "CVM"
+        if br or observados:
+            papeis_cvm = sorted(set(br) | set(observados))
+            trabalhos[pool.submit(cvm, agora, papeis_cvm, cvm_ids)] = "CVM"
         for s in us:
             if s in sec_ids:
                 trabalhos[pool.submit(sec, agora, s, sec_ids[s])] = "SEC " + s
@@ -1057,6 +1099,8 @@ def coletar(agora, simbolos, progresso=None):
             nome = trabalhos[f]
             try:
                 grupo = f.result()
+                if nome == "CVM" and observados:
+                    grupo = _recorte_cvm(grupo, br)
                 status[nome] = f"{len(grupo)} registros" if grupo else "Sem registro no recorte"
                 if nome == "Selic":
                     status[nome] = (
@@ -1073,6 +1117,11 @@ def coletar(agora, simbolos, progresso=None):
                 if nome == "Selic" and getattr(exc, "code", None) == 304:
                     status[nome] = "Indisponível (HTTP 304 sem dados nas duas consultas do BCB)"
             publicar(nome)
+    if observados:
+        identificados = sum(s in cvm_ids for s in observados)
+        status["CVM · acompanhamento B3"] = (
+            f"{identificados}/{len(observados)} papéis identificados · {status['CVM']} · IPE semanal"
+        )
     return _normalizar([e for nome in sorted(itens) for e in itens[nome]]), dict(
         sorted(status.items())
     )

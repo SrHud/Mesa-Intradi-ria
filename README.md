@@ -1,16 +1,16 @@
-# Mesa Intradiária · V8
+# Mesa Intradiária · V8.1
 
 Uma mesa de pesquisa para Windows que acompanha ações, cripto, câmbio e commodities. Você inicia cada rodada, consulta as leituras e os votos dos agentes e acompanha o resultado das operações em carteiras simuladas. A aplicação roda no seu PC e consulta as fontes de mercado pela internet.
 
-[Primeira rodada](#primeira-rodada) · [Como a mesa decide](#como-a-mesa-decide) · [Guia de uso](documentacao/Guia.md) · [Fontes de dados](documentacao/Fontes.md)
+[Bolsa brasileira](#bolsa-brasileira) · [Primeira rodada](#primeira-rodada) · [Como a mesa decide](#como-a-mesa-decide) · [Guia de uso](documentacao/Guia.md) · [Fontes de dados](documentacao/Fontes.md)
 
-![Radar da Mesa com seis ativos fictícios, gráfico de cinco minutos e o resultado da votação.](documentacao/imagens/mesa-exemplo.png)
+![Radar da B3 com os papéis fictícios IPES3 e MATA4, variação do pregão e motivo do bloqueio.](documentacao/imagens/radar-b3-exemplo.png)
 
-*Demonstração fictícia do Radar. As seis propostas receberam 30 votos e uma reuniu as cinco aprovações exigidas.*
+*Na demonstração, IPES3 sobe 5% e MATA4 cai 2%. Ao selecionar o papel, você vê o preço registrado e por que ele ficou fora da triagem.*
 
 ## Primeira rodada
 
-1. Baixe ou clone este repositório. No Windows x64, instale o **Python 3.14 de 64 bits** com Tcl/Tk. Para usar MetaTrader 5 ou exportar Parquet, execute também `ferramentas\Instalar-dependencias.cmd`.
+1. Baixe o ZIP na [release V8.1](https://github.com/SrHud/Mesa-Intradi-ria/releases/tag/v8.1.0) e extraia a pasta completa. No Windows x64, instale o **Python 3.14 de 64 bits** com Tcl/Tk. Para usar MetaTrader 5 ou exportar Parquet, execute também `ferramentas\Instalar-dependencias.cmd`.
 2. Abra **`Iniciar.cmd`**. Quando o serviço aparecer como **Disponível**, clique em **Abrir painel**.
 3. Clique em **Coletar sem IA**. No **Radar**, confira quais ativos chegaram à lista de finalistas e o motivo dos bloqueios.
 4. Para ouvir os analistas, entre no Codex CLI com sua conta do ChatGPT. Selecione a coleta, clique em **Analisar esta coleta** e depois em **Confirmar análise**. A Mesa atualiza os preços dos finalistas antes da leitura.
@@ -34,6 +34,10 @@ O iniciador mostra o percentual e a fase da rodada. Filtre o registro por **Agen
 | Aprender com os resultados | Professor | Compara decisões anteriores e seus desfechos em condições semelhantes. |
 
 Uma proposta exige **cinco aprovações em cinco votos**. Preço vencido, evidência insuficiente ou objeção pendente impedem a entrada. Quando um analista se abstém, o motivo aparece no parecer.
+
+## Bolsa brasileira
+
+Abra **Bolsa brasileira** para acompanhar tickers, comparar altas e quedas do pregão e consultar o motivo de cada bloqueio. **☆ Acompanhar** salva o papel em **Minha lista** no PC. A tela liga documentos da CVM a seus emissores, exibe a agenda nacional e compara os desfechos simulados de propostas aprovadas com os de hipóteses rejeitadas. Em uma análise de coleta salva, o radar brasileiro recupera o universo da coleta original. [Método e fontes](documentacao/Fontes.md#bolsa-brasileira)
 
 ## Ambientes
 

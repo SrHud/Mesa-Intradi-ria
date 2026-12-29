@@ -29,7 +29,7 @@ function barra7(r) {
       : db.estado === "ok"
         ? `SQLite · ${n7(db.rodadas)} registros de rodada`
         : "Confira o banco";
-  return `<div class="estado7"><div><span>${ico("tempo")} ${stamp(r.inicio, onlyTime)} BRT</span><span>${ico("mundo")} ${demo ? "Cenário fictício" : fonte}</span><span>${ico("dados")} ${banco}</span></div>${go6("banco7", "Banco e conexão")}</div>`;
+  return `<div class="estado7"><div><span>${ico("tempo")} ${stamp(r.inicio, onlyTime)} BRT</span><span>${ico("mundo")} ${demo ? "Cenário fictício" : fonte}</span><span>${ico("dados")} ${banco}</span></div><div>${abre7("b3","Bolsa brasileira")}${go6("banco7", "Banco e conexão")}</div></div>`;
 }
 function anel7(n, total) {
   const pct = total ? (n / total) * 100 : 0;

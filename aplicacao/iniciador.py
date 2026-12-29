@@ -112,7 +112,7 @@ class Painel:
         logo.pack(side="left", padx=(0, 7))
         for x in (0, 7, 14):
             logo.create_polygon(x, 16, x + 4, 16, x + 13, 0, x + 9, 0, fill=TURQUESA)
-        rotulo(marca, "MESA INTRADIÁRIA", TURQUESA, 9, True).pack(side="left")
+        rotulo(marca, "MESA INTRADIÁRIA · V8.1", TURQUESA, 9, True).pack(side="left")
         rotulo(cab, "Painel de inicialização", TEXTO, 22, True).grid(row=1, column=0, sticky="w")
         rotulo(cab, "Modo da Mesa").grid(row=0, column=1, sticky="w")
         self.seletor = ttk.Combobox(cab, state="readonly", values=tuple(MODOS.values()),

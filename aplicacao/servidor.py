@@ -5,6 +5,7 @@ import json
 import os
 import re
 import secrets
+import sqlite3
 import subprocess
 import sys
 import threading
@@ -288,7 +289,30 @@ def criar(executar, porta=0, observar=None, *, somente_demo=False, gravador=None
             except (ConnectionError, TimeoutError):
                 pass
 
+        def preferencias_b3(self, gravar=False):
+            if somente_demo or not self.permitido(True):
+                return self.enviar(403)
+            import acompanhamento_b3
+
+            pedido = None
+            try:
+                if gravar:
+                    n = int(self.headers.get("Content-Length", 0))
+                    if not 0 < n <= 200 or self.headers.get_content_type() != "application/json":
+                        return self.enviar(400)
+                    pedido = json.loads(self.rfile.read(n))
+                    if not isinstance(pedido, dict):
+                        return self.enviar(400)
+                simbolos = acompanhamento_b3.consultar(BASE / "dados" / "preferencias_b3.sqlite", pedido)
+            except (ValueError, TimeoutError, TypeError):
+                return self.enviar(400)
+            except (OSError, sqlite3.Error):
+                return self.enviar(503)
+            return self.enviar(200, json.dumps({"simbolos": simbolos, "disponiveis": sorted(acompanhamento_b3.UNIVERSO)}).encode())
+
         def do_GET(self):
+            if self.path == "/b3/acompanhadas":
+                return self.preferencias_b3()
             if not self.permitido(self.path in ("/estado", "/demo-estado")):
                 return self.enviar(403)
             if self.path == "/iniciador/status" and gravador is not None:
@@ -465,6 +489,8 @@ def criar(executar, porta=0, observar=None, *, somente_demo=False, gravador=None
             return self.enviar(202, b"{}")
 
         def do_POST(self):
+            if self.path == "/b3/acompanhadas":
+                return self.preferencias_b3(gravar=True)
             if self.path == "/demo-carteira" and self.permitido(True):
                 return self.iniciar_carteira()
             if somente_demo and self.path != "/demo-mt5":

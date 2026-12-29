@@ -37,6 +37,20 @@ def acompanhar(hist, agora):
     )
 
 
+def intercalar_mercados(ordenados, mercado, faixa):
+    """Cada mercado ganha uma vez antes da próxima volta na mesma faixa de prioridade."""
+    contagens = Counter()
+    prioridades = []
+    for simbolo in ordenados:
+        nivel = faixa(simbolo)
+        dados = mercado[simbolo]
+        grupo = (nivel, dados.get("proxy") or dados["classe"])
+        prioridades.append((nivel, contagens[grupo], simbolo))
+        contagens[grupo] += 1
+    # A ordenação estável preserva o ranking do radar dentro de cada volta.
+    return [s for _, _, s in sorted(prioridades, key=lambda item: item[:2])]
+
+
 def enriquecer(mercado, fila, cfg, instante, docs, status):
     """A lista de pesquisa aceita cotações indicativas depois das executáveis."""
     pos = {}
@@ -75,18 +89,13 @@ def enriquecer(mercado, fila, cfg, instante, docs, status):
         item = d.get("estrategia6", {})
         return (not dupla(d), bool(d["agenda6"]), ordem.get(item.get("estado"), 4))
 
-    # Priorizar transições válidas, mantendo diversidade dentro de cada faixa.
-    chaves = sorted(elegiveis, key=lambda s: (classe(s), pos[s], s))
-    vistos = set()
-
-    def repetir(s):
-        d = mercado[s]
-        k = (classe(s), d.get("proxy") or d["classe"])
-        repetido = k in vistos
-        vistos.add(k)
-        return repetido
-
-    chaves.sort(key=lambda s: (classe(s), repetir(s)))
+    # Dentro de condições operacionais equivalentes, uma praça com mais
+    # símbolos não consome todas as vagas restantes depois da primeira volta.
+    chaves = sorted(elegiveis, key=lambda s: (pos[s], s))
+    chaves = intercalar_mercados(
+        chaves, mercado,
+        lambda s: (classe(s), (mercado[s].get("plano5") or {}).get("estado") != "Investigar"),
+    )
     extras = sum(classe(s) <= (False, False, 1) for s in chaves)
     limite = min(cfg.get("candidatos_max6", 20), cfg["candidatos"] + extras)
     final = chaves[:limite]

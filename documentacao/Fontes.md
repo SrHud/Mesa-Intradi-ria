@@ -126,3 +126,13 @@ Use o Codex CLI autenticado e os servidores MCP da tabela. [Verificar-Apify.cmd]
 3. Faça nova coleta para integrar o resultado filtrado. Notícias valem até 15 minutos desde a consulta, respeitando a janela de publicação. Agenda e agregados do Reddit expiram em 30 minutos. A consulta mais recente do Reddit substitui a anterior do mesmo ativo.
 
 O painel não dispara Actors em coletas ou simulações. A execução sob confirmação pode manter dados na conta do provedor conforme suas regras. Veja o [guia de uso](Guia.md) para conferir como os dados chegam à decisão.
+
+## Bolsa brasileira
+
+A aba combina os papéis brasileiros da rodada e o BOVA11 como referência. Quando a simulação revalida uma coleta anterior, a tabela usa a coleta vinculada. O preço e a elegibilidade valem para o corte exibido. Com a B3 fechada ou uma cotação defasada, o último negócio pode continuar visível para acompanhamento. O horário da sessão e a idade do dado seguem a informação da fonte. [Horários de negociação da B3](https://www.b3.com.br/pt_br/solucoes/plataformas/puma-trading-system/para-participantes-e-traders/horario-de-negociacao/acoes/)
+
+A variação do pregão usa o último negócio e o fechamento anterior, quando disponíveis. A contagem de altas, baixas e estáveis considera somente papéis com preços do mesmo pregão. Força relativa compara retornos de 15 minutos de velas sincronizadas com o BOVA11. Volume relativo compara a última vela com a base de volumes do ativo. O spread aparece apenas com compra e venda verificáveis. Um campo vazio indica falta de base para aquela medida.
+
+O acervo IPE da CVM fornece fatos relevantes, comunicados, avisos aos acionistas e calendários corporativos. O cadastro FCA e os códigos confirmados de emissores vinculam os documentos aos tickers observados. A cobertura por rodada aparece no próprio painel. Os arquivos IPE têm atualização semanal. A data de entrega e o link oficial acompanham cada documento; a data sem horário é insuficiente para atribuir uma reação intradiária ao anúncio. [IPE da CVM](https://dados.cvm.gov.br/dataset/cia_aberta-doc-ipe) · [FCA da CVM](https://dados.cvm.gov.br/dataset/cia_aberta-doc-fca)
+
+A lista salva reúne preferências da instalação local. As rodadas já gravadas preservam seus símbolos. RAIZ4 foi retirado das novas coletas. O comunicado referente a RAIZ55 informa fator de cotação de 100 ações; a inclusão do sucessor depende de confirmar a unidade informada pelo provedor. [Comunicado na B3](https://sistemasweb.b3.com.br/PlantaoNoticias/Noticias/Detail?agencia=18&dataNoticia=2026-10-27T00%3A00%3A00&idNoticia=3531864)

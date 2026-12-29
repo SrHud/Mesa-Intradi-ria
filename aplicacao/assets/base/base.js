@@ -30,6 +30,7 @@ const onlyTime=dtfmt({hour:'2-digit',minute:'2-digit'});
 const stamp=(s,f=fullDate)=>s&&!isNaN(Date.parse(s))?f.format(new Date(s)):'—';
 const idade=x=>!num(x)?'—':x<0?'No futuro':x<60?fmt(x)+' s':x<3600?Math.floor(x/60)+' min '+Math.floor(x%60)+' s':x<86400?Math.floor(x/3600)+' h '+Math.floor(x/60%60)+' min':Math.floor(x/86400)+' d '+Math.floor(x/3600%24)+' h';
 const simbolos={
+  b3:'M3 20h18M5 17v-5h3v5M11 17V8h3v9M17 17V4h3v13',
   demo7:'M3 4h18v13H3z M8 21h8 M12 17v4 M6 13l4-5 4 3 4-5',
   central:'M3 3h7v8H3zM14 3h7v5h-7zM3 15h7v6H3zM14 12h7v9h-7z',
   social:'M3 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0 M15 6a3 3 0 1 0 6 0 3 3 0 1 0-6 0 M15 18a3 3 0 1 0 6 0 3 3 0 1 0-6 0 M9 11l6-4M9 13l6 4',
@@ -63,7 +64,7 @@ const simbolos={
   folder:'M3 5h7l2 2h9v13H3z', alerta:'M12 3 2 21h20zM12 10v4M12 17h.01'
 };
 const ico=id=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${simbolos[id]||''}"/></svg>`;
-const abas=[['central','Visão geral'],['demo7','Demo MT5'],['radar','Radar'],['social','Social'],['mesa','Votação'],['equipe','Agentes'],['fantasma','Carteira fantasma'],['treino','Treino'],['lab','Laboratório'],['historico','Histórico']];
+const abas=[['central','Visão geral'],['b3','Bolsa brasileira'],['demo7','Demo MT5'],['radar','Radar'],['social','Social'],['mesa','Votação'],['equipe','Agentes'],['fantasma','Carteira fantasma'],['treino','Treino'],['lab','Laboratório'],['historico','Histórico']];
 const tipos={simulacao:'Simulação',coleta:'Coleta',demonstracao:'Demonstração'};
 const classes={acao_br:'Ações BR',acao_us:'Ações EUA',forex:'Câmbio',cripto:'Cripto',commodity:'Commodities',indice:'Índices'};
 const papeis={

@@ -21,6 +21,7 @@ def versoes(cfg):
             "cotacoes",
             "radar",
             "fontes",
+            "b3_cvm",
             "mesa",
             "aprendizado",
             "sentimento",

@@ -189,19 +189,20 @@ def registrar(raiz, r):
 
 
 def candidatos(mercado, maximo, acompanhar=()):
+    def prioridade(s):
+        return (not operacao6.dupla(mercado[s]), s not in acompanhar)
+
     ordenados = sorted(
         (s for s, d in mercado.items() if d["valido"]),
-        key=lambda s: (
-            not operacao6.dupla(mercado[s]),
-            s not in acompanhar,
-            -mercado[s].get("score", 0),
-        ),
+        key=lambda s: (prioridade(s), -mercado[s].get("score", 0), s),
     )
-    # Reserve uma vaga para cada mercado elegível antes de preencher por anomalia.
+    # Reserve uma primeira vaga por mercado, inclusive os indicativos já
+    # elegíveis. Nas demais, intercale praças de mesma qualidade e prioridade.
     classes = {}
     for s in ordenados:
         classes.setdefault(mercado[s].get("proxy") or mercado[s]["classe"], s)
-    return list(dict.fromkeys([*classes.values(), *ordenados]))[:maximo]
+    restantes = operacao6.intercalar_mercados(ordenados, mercado, prioridade)
+    return list(dict.fromkeys([*classes.values(), *restantes]))[:maximo]
 
 
 def atualizar_pre_selecao(dados, opcoes, cfg, avisar):
@@ -269,7 +270,8 @@ def preparar(cfg, amplo, avisar, simulacao=False, lote=None, hist=()):
             monitor(2)(1, 1, "Consulta encerrada")
 
     with ThreadPoolExecutor(max_workers=2) as pool:
-        eventos = pool.submit(fontes.coletar, agora(), opcoes, progresso=monitor(1))
+        papeis_b3 = [s for s, d in dados.items() if d.get("classe") == "acao_br" and not d.get("somente_referencia")]
+        eventos = pool.submit(fontes.coletar, agora(), opcoes, progresso=monitor(1), acompanhar_b3=papeis_b3)
         sentimento = pool.submit(fluxos)
         detalhes = radar.enriquecer(dados, opcoes, progresso=monitor(0))
         docs, status = eventos.result()

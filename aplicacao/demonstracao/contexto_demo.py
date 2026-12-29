@@ -68,7 +68,8 @@ def _oficial(nome, carregar):
 
 def _canal(nome):
     def ler(agora):
-        itens, status = canais4._consultar(nome, agora, {"PETR4.SA", "VALE3.SA", "BOVA11.SA"})
+        universo = {s for s in fontes.c._ATIVOS if s.endswith(".SA")}
+        itens, status = canais4._consultar(nome, agora, universo)
         if status.startswith("Indisponível"):
             raise ValueError
         return itens
@@ -89,7 +90,7 @@ def consultar():
 def com_brasil(lotes):
     """Fontes brasileiras complementares, sempre com universo público fixo."""
     tarefas = {
-        "CVM": lambda: _oficial("CVM", lambda t: fontes.cvm(t, ["PETR4.SA", "VALE3.SA"])),
+        "CVM": lambda: _oficial("CVM", lambda t: fontes.cvm(t, sorted(fontes.CVM))),
         "IBGE": lambda: _oficial("IBGE", fontes.ibge),
         "Copom": lambda: _oficial("Copom", fontes._copom),
         "InfoMoney": lambda: _canal("InfoMoney"),

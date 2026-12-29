@@ -124,6 +124,21 @@ _NOMES = {
     "itau unibanco": "ITUB4.SA ITUB",
     "embraer": "EMBJ3.SA EMBJ",
     "bradesco": "BBDC3.SA BBDC4.SA BBD",
+    "itausa": "ITSA4.SA",
+    "banco btg pactual": "BPAC11.SA",
+    "banco santander brasil|santander brasil": "SANB11.SA",
+    "magazine luiza|magalu": "MGLU3.SA",
+    "localiza rent a car|localiza aluguel de carros": "RENT3.SA",
+    "klabin": "KLBN11.SA",
+    "braskem": "BRKM5.SA",
+    "sabesp": "SBSP3.SA",
+    "eletrobras|axia energia": "AXIA3.SA",
+    "equatorial energia": "EQTL3.SA",
+    "engie brasil": "EGIE3.SA",
+    "companhia siderurgica nacional": "CSNA3.SA",
+    "ambev": "ABEV3.SA",
+    "rede d or": "RDOR3.SA",
+    "prio energia|petrorio": "PRIO3.SA",
     "nvidia": "NVDA",
     "microsoft": "MSFT",
     "tesla": "TSLA",
@@ -181,13 +196,13 @@ def entidades(titulo, universo):
     for padrao, ativos in _ENTIDADES:
         if padrao.search(texto):
             candidatos.update(ativos)
-    candidatos.update(x + ".SA" for x in re.findall(r"\b([A-Z0-9]{4}\d{1,2})\b", titulo))
+    mencionados = {x.upper() + ".SA" for x in re.findall(r"\b([A-Z0-9]{4}\d{1,2})\b", titulo, re.I)}
+    candidatos.update(mencionados)
     for sigla in re.findall(r"(?:\$|\bNASDAQ:\s*|\bNYSE:\s*)([A-Z]{1,5})\b", titulo):
         candidatos.update([sigla, sigla + "-USD"])
     # Não propagar a todas as classes uma notícia que especifica uma delas.
-    explicitados = {x for x in candidatos if x.endswith(".SA") and x[:-3] in titulo}
-    if explicitados:
-        candidatos = {x for x in candidatos if x in explicitados or not x.endswith(".SA")}
+    raizes = {s[:4] for s in mencionados}
+    candidatos = {x for x in candidatos if not x.endswith(".SA") or x[:4] not in raizes or x in mencionados}
     ids = sorted(universo & candidatos)
     if ids:
         return ids[:4]
