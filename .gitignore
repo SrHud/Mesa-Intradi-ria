@@ -1,0 +1,28 @@
+# Histórico privado, dependências e credenciais locais
+aplicacao/dados/
+aplicacao/copias/
+aplicacao/historico/
+aplicacao/dependencias/
+aplicacao/Painel.html
+aplicacao/Relatorio.json
+aplicacao/Estado-Banco.html
+*.local
+*.sqlite*
+*.lock
+*.log
+*.pyc
+*.tmp
+.env*
+__pycache__/
+
+# Saídas locais de desenvolvimento e armazenamento
+.ruff_cache/
+.pytest_cache/
+.venv/
+node_modules/
+*.parquet
+aplicacao/arquivo/
+configuracao/discos.local.cmd
+*.local.md
+/documentacao/Guia-Mesa-V7.docx
+/documentacao/medicao-discos.json

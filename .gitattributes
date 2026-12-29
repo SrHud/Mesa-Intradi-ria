@@ -1,0 +1,7 @@
+# A V8 identifica o motor e os perfis pelos bytes originais, inclusive quebras de linha.
+* -text
+*.cmd text eol=crlf
+README.md text eol=lf
+documentacao/**/*.md text eol=lf
+/documentacao/*.md text eol=lf
+*.png binary

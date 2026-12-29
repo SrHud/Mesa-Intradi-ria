@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="noite">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-@NONCE@'; style-src 'unsafe-inline'; connect-src @CONEXAO@; form-action 'none'; base-uri 'none'; img-src data:">
+<link rel="icon" href="data:,">
+<title>Mesa V8 · Pesquisa intradiária</title>
+<style>@CSS@</style>
+</head>
+<body>
+<noscript>Habilite o JavaScript no navegador para consultar a mesa.</noscript>
+<a class="skip" href="#principal">Ir para o conteúdo</a>
+<header id="cabecalho">
+ <div id="relevo" aria-hidden="true"></div>
+ <div class="wrap">
+  <div class="top row">
+   <div class="brand"><svg viewBox="0 0 40 34" class="logo" aria-hidden="true"><path fill="#75e4bf" d="M1 28 12 5h5L6 28zm9 0L24 0h5L15 28zm9 0L30 5h5L24 28z"/><path fill="#fff" d="M28 28 35 14h5l-7 14z"/></svg>Mesa intradiária <span class="version">V8</span><span id="conexao"></span></div>
+   <div class="actions bar" id="acoes"></div>
+  </div>
+  <div id="resumo"></div>
+  <section id="progresso" aria-label="Progresso das etapas" hidden></section>
+  <div role="status" class="sr" id="anuncio"></div>
+ </div>
+</header>
+<div class="navigation"><div class="wrap row navrow">
+ <nav aria-label="Seções da mesa" id="abas"></nav>
+ <div class="options bar" id="selecao"></div>
+</div></div>
+<main id="principal" class="wrap" tabindex="-1">
+ <div id="erro" role="alert"></div><div id="avisos"></div>
+ <div id="area"></div>
+</main>
+<footer class="wrap row"><div class="bar"><span class="point"></span>Pesquisa simulada · Sem envio de ordens</div><div>Horário de Brasília · Preços registrados na coleta</div></footer>
+<dialog id="config" aria-labelledby="tituloConfig">
+ <div class="row"><h2 id="tituloConfig">Nova rodada</h2><button type="button" class="close" aria-label="Fechar" id="fechar"></button></div>
+ <p id="explica" class="soft" aria-live="polite"></p>
+ <fieldset id="universo">
+  <legend>Universo de análise</legend>
+  <label><input type="radio" value="rapido" name="universo" checked><span><b>Rápido</b><small>Carteira principal e referências de mercado.</small></span></label>
+  <label><input type="radio" value="amplo" name="universo"><span><b>Amplo</b><small>Mais ativos para a triagem. A consulta pode demorar mais.</small></span></label>
+ </fieldset>
+ <details id="listaDaColeta8" hidden><summary>Símbolos da triagem</summary><p class="soft" id="simbolosDaColeta8"></p></details>
+ <button type="button" id="outroUniverso8" class="textbtn" hidden>Escolher um novo universo de análise</button>
+ <label id="extraLab" hidden><input type="checkbox" id="segundaVotacao"><span><b>Segunda votação experimental</b><small>Compara novas instruções no mesmo retrato. Usa até 28 sessões no total.</small></span></label>
+ <div class="row"><button class="btn subtle" id="cancelar">Cancelar</button><button class="btn primary" id="confirmar">Iniciar</button></div>
+</dialog>
+@FOTOS5@
+<script type="application/json" id="dados" nonce="@NONCE@">@DADOS@</script>
+<script nonce="@NONCE@">
+"use strict";
+@APP@
+</script>
+</body>
+</html>

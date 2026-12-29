@@ -1,0 +1,342 @@
+.w7 {
+  gap: 16px;
+}
+.w7 #corpoW7[hidden],
+.w7 [hidden],
+.w7 #progressoW7:empty {
+  display: none !important;
+}
+.w7 .capaW7 {
+  padding: 23px 26px;
+  background:
+    radial-gradient(ellipse 470px 240px at 55% 125%, #115051, transparent),
+    linear-gradient(115deg, #0b2033, #11283d);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.capaW7 h1 {
+  color: #f9feff;
+  margin: 3px 0 5px;
+  line-height: 1.18;
+  letter-spacing: -0.05em;
+  font-size: clamp(26px, 2.3vw, 35px);
+}
+.capaW7 .cap7 {
+  color: #6ce5c6;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.capaW7 p {
+  color: #b9d0dc;
+  font-size: 13px;
+}
+.w7 .capaW7 .borda {
+  color: #edf7fd;
+  border-color: #ffffff42;
+  background: #ffffff08;
+}
+.w7 .capaW7 .borda:hover {
+  background: #ffffff17;
+}
+.w7 .capaW7 .launch {
+  background: #72ebcb;
+  color: #0c242d;
+}
+.w7 .comando7 {
+  gap: 9px;
+}
+.w7 .navW7 {
+  padding: 0;
+}
+#seloW7 {
+  color: var(--soft);
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.painelW7,
+.equipeW7 {
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+  gap: 16px;
+}
+.equipeW7 {
+  grid-template-columns: minmax(264px, 0.72fr) 2fr;
+  align-items: start;
+}
+.balW7 {
+  background: linear-gradient(128deg, var(--f7), var(--paper) 65%);
+}
+.capitalW7 {
+  font-size: clamp(30px, 2.7vw, 42px);
+  letter-spacing: -0.045em;
+  line-height: 1.25;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.capitalW7 span {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--soft);
+}
+.numerosW7,
+.trilhosW7 {
+  display: grid;
+  gap: 15px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 18px 0;
+}
+.numerosW7 > div {
+  display: grid;
+  gap: 3px;
+  line-height: 1.36;
+}
+.numerosW7 > div + div {
+  border-left: 1px solid var(--line);
+  padding-left: 18px;
+}
+.numerosW7 strong {
+  font-size: 22px;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+.numerosW7 div > span,
+.trilhosW7 {
+  color: var(--soft);
+  font-size: 13px;
+}
+.trilhosW7 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin: 12px 0 0;
+}
+.trilhosW7 span {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.trilhosW7 .trilho7 {
+  margin: 8px 0 0;
+  background: var(--border);
+  height: 5px;
+}
+.rondaW7 .res7 {
+  margin-top: 10px;
+}
+.motivosW7 {
+  display: grid;
+  gap: 0;
+  margin-top: 10px;
+}
+.motivosW7 > div {
+  display: grid;
+  grid-template-columns: 96px minmax(130px, 0.25fr) 1fr;
+  gap: 13px;
+  align-items: baseline;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.motivosW7 .selo7 {
+  justify-self: start;
+}
+.motivosW7 > div span:last-child {
+  font-size: 13px;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+.autoresW7 {
+  display: grid;
+  gap: 4px;
+}
+.autoresW7 button {
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  align-items: center;
+  font-size: 14px;
+}
+.autoresW7 small {
+  display: block;
+  font-size: 12px;
+}
+.autoresW7 button:hover,
+.autoresW7 button[aria-pressed="true"] {
+  background: var(--f7);
+}
+.autoresW7 button[aria-pressed="true"] {
+  box-shadow: inset 3px 0 var(--green);
+}
+.autoresW7 button > .ic {
+  margin-left: auto;
+}
+.opiniaoW7,
+.w7 h3,
+.teseW7 p,
+.ajudaW7 p {
+  margin-top: 16px;
+}
+.opiniaoW7 p {
+  margin-top: 5px;
+}
+.w7 summary {
+  font-weight: 600;
+  font-size: 14px;
+}
+.w7 .teseW7 {
+  border-top: 1px solid var(--line);
+  padding: 13px 0;
+}
+.w7 .teseW7 .exp7 {
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+.w7 .teseW7 .exp7 > span:last-child {
+  flex-basis: 100%;
+}
+.autoW7 {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 12px 0;
+  font-size: 14px;
+  color: var(--green);
+}
+.autoW7 input {
+  min-width: 16px;
+  height: 16px;
+}
+.posW7 {
+  padding: 18px 0;
+}
+.reguaW7 {
+  position: relative;
+  margin: 14px 7px 20px;
+  height: 6px;
+  background: linear-gradient(to right, var(--red), var(--amber), var(--green));
+  border-radius: 4px;
+}
+.reguaW7 i,
+.reguaW7 b {
+  position: absolute;
+  display: block;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  height: 13px;
+  background: var(--ink);
+  width: 2px;
+}
+.reguaW7 b {
+  width: 14px;
+  border: 3px solid var(--paper);
+  height: 14px;
+  border-radius: 50%;
+}
+.w7 .loadingW7 {
+  padding: 17px 24px;
+}
+.w7 .loadingW7 .trilho7 {
+  margin-bottom: 0;
+}
+.w7 #confirmarIA7 {
+  max-width: min(465px, 94vw);
+  background: var(--paper);
+  padding: 24px;
+  border-radius: 15px;
+  color: var(--ink);
+  border: 1px solid var(--border);
+}
+.w7 #confirmarIA7 p {
+  font-size: 15px;
+  margin: 14px 0;
+  color: var(--soft);
+}
+#confirmarIA7 .btn.borda {
+  color: var(--ink);
+  border-color: var(--border);
+}
+#confirmarIA7 .launch {
+  background: var(--green);
+  color: var(--paper);
+}
+@media (max-width: 970px) {
+  .painelW7 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .equipeW7 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .autoresW7 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .navW7 .seg5 {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 680px) {
+  .w7 .capaW7 {
+    padding: 16px;
+  }
+  .w7 .capaW7 .comando7 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  .capaW7 button:first-child {
+    grid-column: 1/-1;
+  }
+  .w7 .comando7 button {
+    font-size: 12px;
+    padding-inline: 6px;
+    justify-content: center;
+  }
+  .numerosW7 > div + div {
+    padding-left: 8px;
+  }
+  .numerosW7 {
+    gap: 7px;
+  }
+  .numerosW7 strong {
+    font-size: 18px;
+  }
+  .numerosW7 small,
+  .numerosW7 div > span,
+  .trilhosW7 span,
+  #seloW7 {
+    font-size: 11px;
+  }
+  .motivosW7 > div {
+    grid-template-columns: auto 1fr;
+    gap: 6px 14px;
+  }
+  .motivosW7 > div span:last-child {
+    grid-column: 1/-1;
+  }
+  .autoresW7 .ico7,
+  .autoresW7 button > .ic {
+    display: none;
+  }
+  .autoresW7 button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .autoresW7 small {
+    overflow-wrap: anywhere;
+    font-size: 11px;
+  }
+  .navW7 .seg5 button {
+    font-size: 12px;
+  }
+}

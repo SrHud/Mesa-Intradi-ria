@@ -1,0 +1,4 @@
+# Bibliotecas locais para Windows x64 e CPython 3.14.
+numpy==2.5.5
+MetaTrader5==5.0.6231
+duckdb==2.0.1

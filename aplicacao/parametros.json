@@ -1,0 +1,36 @@
+{
+  "idade_max_s": 90,
+  "janela_min": 30,
+  "desvio_max_bps": 15,
+  "rr_min": 2.0,
+  "exposicao_max_pct": 10.0,
+  "risco_max_pct": 0.25,
+  "estresse_max_pct": 0.5,
+  "risco_dia_pct": 1.0,
+  "piso_custo_bps": {
+    "acao_br": 12,
+    "acao_us": 8,
+    "cripto": 40,
+    "forex": 5,
+    "commodity": 15
+  },
+  "timeout_s": 210,
+  "candidatos": 12,
+  "alcance_atr": 6,
+  "correlacao_limite": 0.82,
+  "laboratorio": {
+    "rr_min": 2.4,
+    "expectativa_min_r": 0,
+    "regimes_excluidos": [
+      "Transição",
+      "Indeterminado",
+      "Volatilidade elevada"
+    ]
+  },
+  "candidatos_max6": 20,
+  "custos6": {
+    "simbolos": {},
+    "pracas": {}
+  },
+  "ruido_atr6": 0.25
+}
